@@ -3,24 +3,30 @@
 import { useEffect, useRef } from "react";
 import {
   createChart,
-  LineSeries,
   ColorType,
+  LineSeries,
 } from "lightweight-charts";
+
+import { useHistory } from "@/hooks/useHistory";
 
 export default function StockChart() {
   const chartContainerRef = useRef<HTMLDivElement>(null);
 
+  const { history, loading } = useHistory();
+
   useEffect(() => {
     if (!chartContainerRef.current) return;
+    if (loading) return;
+    if (!history.length) return;
 
     const chart = createChart(chartContainerRef.current, {
       width: chartContainerRef.current.clientWidth,
-      height: 400,
+      height: 450,
 
       layout: {
         background: {
           type: ColorType.Solid,
-          color: "#0f172a",
+          color: "#020617",
         },
         textColor: "#CBD5E1",
       },
@@ -35,22 +41,20 @@ export default function StockChart() {
       },
     });
 
-    // ✅ v5 API
     const lineSeries = chart.addSeries(LineSeries);
 
-    lineSeries.setData([
-      { time: "2026-08-10", value: 2700 },
-      { time: "2026-08-11", value: 2735 },
-      { time: "2026-08-12", value: 2760 },
-      { time: "2026-08-13", value: 2740 },
-      { time: "2026-08-14", value: 2780 },
-      { time: "2026-08-15", value: 2820 },
-      { time: "2026-08-16", value: 2875 },
-    ]);
+    const data = history
+      .filter((item: any) => item.Date && item.Close != null)
+      .map((item: any) => ({
+        time: item.Date.substring(0, 10),
+        value: Number(item.Close),
+      }));
+
+    lineSeries.setData(data);
 
     chart.timeScale().fitContent();
 
-    const handleResize = () => {
+    const resize = () => {
       if (!chartContainerRef.current) return;
 
       chart.applyOptions({
@@ -58,18 +62,18 @@ export default function StockChart() {
       });
     };
 
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("resize", resize);
 
     return () => {
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("resize", resize);
       chart.remove();
     };
-  }, []);
+  }, [history, loading]);
 
   return (
     <div
       ref={chartContainerRef}
-      className="w-full h-[400px]"
+      className="w-full h-[450px]"
     />
   );
 }

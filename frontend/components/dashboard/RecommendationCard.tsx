@@ -1,25 +1,51 @@
 "use client";
 
 import { BadgeDollarSign } from "lucide-react";
+import { usePrediction } from "@/hooks/usePrediction";
 
 export default function RecommendationCard() {
-  return (
-    <div className="bg-slate-900 rounded-2xl p-6 shadow-lg border border-slate-800 hover:border-green-500 transition-all duration-300">
-      <div className="flex items-center justify-between">
-        <h2 className="text-slate-400 text-sm">
-          Recommendation
-        </h2>
+  const { prediction, loading } = usePrediction();
 
-        <BadgeDollarSign className="text-green-400" />
+  if (loading) {
+    return (
+      <div className="bg-slate-900 rounded-2xl p-6 border border-slate-800 animate-pulse">
+        Loading...
       </div>
+    );
+  }
 
-      <h1 className="text-green-400 text-4xl font-bold mt-4">
-        BUY
-      </h1>
+  if (!prediction) {
+    return (
+      <div className="bg-red-900/20 rounded-2xl p-6 border border-red-500">
+        Failed to load recommendation
+      </div>
+    );
+  }
 
-      <p className="text-slate-400 mt-2">
-        Based on LSTM Prediction
-      </p>
+  const color =
+    prediction.recommendation === "BUY"
+      ? "text-green-400"
+      : prediction.recommendation === "SELL"
+      ? "text-red-400"
+      : "text-yellow-400";
+
+  return (
+    <div className="bg-slate-900 rounded-2xl p-6 border border-slate-800 shadow-xl">
+      <div className="flex justify-between items-center">
+        <div>
+          <p className="text-slate-400">Recommendation</p>
+
+          <h1 className={`text-5xl font-bold mt-2 ${color}`}>
+            {prediction.recommendation}
+          </h1>
+
+          <p className="text-slate-500 mt-2">
+            AI Trading Signal
+          </p>
+        </div>
+
+        <BadgeDollarSign size={40} className={color} />
+      </div>
     </div>
   );
 }

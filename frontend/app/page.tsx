@@ -1,5 +1,7 @@
 import DashboardLayout from "@/components/layout/DashboardLayout";
 
+import StockSearch from "@/components/widgets/StockSearch";
+
 import PriceCard from "@/components/dashboard/PriceCard";
 import PredictionCard from "@/components/dashboard/PredictionCard";
 import ConfidenceCard from "@/components/dashboard/ConfidenceCard";
@@ -10,7 +12,9 @@ export default function Home() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        {/* Top Cards */}
+
+        <StockSearch />
+
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
           <PriceCard />
           <PredictionCard />
@@ -18,8 +22,8 @@ export default function Home() {
           <RecommendationCard />
         </div>
 
-        {/* Chart */}
         <ChartSection />
+
       </div>
     </DashboardLayout>
   );

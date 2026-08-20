@@ -1,25 +1,44 @@
 "use client";
 
-import { BrainCircuit } from "lucide-react";
+import { TrendingUp } from "lucide-react";
+import { usePrediction } from "@/hooks/usePrediction";
 
 export default function PredictionCard() {
-  return (
-    <div className="bg-slate-900 rounded-2xl p-6 shadow-lg border border-slate-800 hover:border-cyan-500 transition-all duration-300">
-      <div className="flex items-center justify-between">
-        <h2 className="text-slate-400 text-sm">
-          AI Prediction
-        </h2>
+  const { prediction, loading } = usePrediction();
 
-        <BrainCircuit className="text-cyan-400" />
+  if (loading) {
+    return (
+      <div className="bg-slate-900 rounded-2xl p-6 border border-slate-800 animate-pulse">
+        Loading...
       </div>
+    );
+  }
 
-      <h1 className="text-white text-4xl font-bold mt-4">
-        ₹2,894.40
-      </h1>
+  if (!prediction) {
+    return (
+      <div className="bg-red-900/20 rounded-2xl p-6 border border-red-500">
+        Failed to load prediction
+      </div>
+    );
+  }
 
-      <p className="text-cyan-400 mt-2">
-        Tomorrow Prediction
-      </p>
+  return (
+    <div className="bg-slate-900 rounded-2xl p-6 border border-slate-800 shadow-xl">
+      <div className="flex justify-between items-center">
+        <div>
+          <p className="text-slate-400">AI Prediction</p>
+
+          <h1 className="text-4xl font-bold mt-2 text-cyan-400">
+            ₹{prediction.predictedPrice.toFixed(2)}
+          </h1>
+
+          <p className="text-slate-500 mt-2">
+            Predicted Next Closing Price
+          </p>
+        </div>
+
+        <TrendingUp size={40} className="text-cyan-400" />
+      </div>
     </div>
   );
 }
