@@ -1,17 +1,9 @@
 from fastapi import APIRouter
-from fastapi.encoders import jsonable_encoder
-from app.services.history_service import get_history
+from app.services.history_service import get_history_data
 
-router = APIRouter()
+router = APIRouter(tags=["History"])
 
 
-@router.get("/history/{symbol}")
+@router.get("/{symbol}")
 def history(symbol: str):
-    df = get_history(symbol)
-
-    if df is None:
-        return []
-
-    return jsonable_encoder(
-        df.tail(100).to_dict(orient="records")
-    )
+    return get_history_data(symbol)

@@ -2,36 +2,44 @@
 
 import { useEffect, useState } from "react";
 import { fetchStock } from "@/services/api";
-import { StockData } from "@/types/api";
 import { useStockStore } from "@/store/stockStore";
 
 export function useStock() {
   const { symbol } = useStockStore();
 
-  const [stock, setStock] = useState<StockData | null>(null);
+  const [stock, setStock] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    console.log("Fetching stock for:", symbol);
+    let interval: NodeJS.Timeout;
 
-    async function load() {
+    const load = async () => {
       try {
         setLoading(true);
 
+        console.log("==================================");
+        console.log("Fetching stock for:", symbol);
+
         const data = await fetchStock(symbol);
 
-        console.log("Stock API Response:", data);
+        console.log("API Response:", data);
 
         setStock(data);
-      } catch (error) {
-        console.error("Stock API Error:", error);
-        setStock(null);
+
+        console.log("State updated successfully.");
+
+      } catch (err) {
+        console.error("Stock API Error:", err);
       } finally {
         setLoading(false);
       }
-    }
+    };
 
     load();
+
+    interval = setInterval(load, 30000);
+
+    return () => clearInterval(interval);
   }, [symbol]);
 
   return {

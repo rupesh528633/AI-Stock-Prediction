@@ -1,4 +1,5 @@
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import AIAssistant from "@/components/assistant/AIAssistant";
 
 import StockSearch from "@/components/widgets/StockSearch";
 
@@ -22,7 +23,15 @@ export default function Home() {
           <RecommendationCard />
         </div>
 
-        <ChartSection />
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <div className="xl:col-span-2">
+            <ChartSection />
+          </div>
+
+          <div>
+            <AIAssistant />
+          </div>
+        </div>
 
       </div>
     </DashboardLayout>

@@ -20,7 +20,7 @@ export default function ChartSection() {
         <LineChart className="text-blue-500" size={28} />
       </div>
 
-      <div className="bg-slate-950 rounded-xl p-4">
+      <div className="bg-slate-950 rounded-xl p-2">
         <StockChart />
       </div>
     </div>

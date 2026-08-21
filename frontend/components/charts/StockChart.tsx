@@ -1,28 +1,19 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import {
-  createChart,
-  ColorType,
-  LineSeries,
-} from "lightweight-charts";
-
+import { createChart, ColorType } from "lightweight-charts";
 import { useHistory } from "@/hooks/useHistory";
 
 export default function StockChart() {
   const chartContainerRef = useRef<HTMLDivElement>(null);
-
   const { history, loading } = useHistory();
 
   useEffect(() => {
-    if (!chartContainerRef.current) return;
-    if (loading) return;
-    if (!history.length) return;
+    if (!chartContainerRef.current || loading || history.length === 0) return;
 
     const chart = createChart(chartContainerRef.current, {
       width: chartContainerRef.current.clientWidth,
       height: 450,
-
       layout: {
         background: {
           type: ColorType.Solid,
@@ -30,45 +21,36 @@ export default function StockChart() {
         },
         textColor: "#CBD5E1",
       },
-
       grid: {
-        vertLines: {
-          color: "#1e293b",
-        },
-        horzLines: {
-          color: "#1e293b",
-        },
+        vertLines: { color: "#1e293b" },
+        horzLines: { color: "#1e293b" },
       },
     });
 
-    const lineSeries = chart.addSeries(LineSeries);
+    const lineSeries = chart.addLineSeries({
+      color: "#38bdf8",
+      lineWidth: 3,
+    });
 
-    const data = history
-      .filter((item: any) => item.Date && item.Close != null)
-      .map((item: any) => ({
-        time: item.Date.substring(0, 10),
-        value: Number(item.Close),
-      }));
-
-    lineSeries.setData(data);
+    lineSeries.setData(
+      history.map((item: any) => ({
+        time: item.date,
+        value: Number(item.close),
+      }))
+    );
 
     chart.timeScale().fitContent();
 
-    const resize = () => {
-      if (!chartContainerRef.current) return;
-
-      chart.applyOptions({
-        width: chartContainerRef.current.clientWidth,
-      });
-    };
-
-    window.addEventListener("resize", resize);
-
-    return () => {
-      window.removeEventListener("resize", resize);
-      chart.remove();
-    };
+    return () => chart.remove();
   }, [history, loading]);
+
+  if (loading) {
+    return (
+      <div className="h-[450px] flex items-center justify-center text-white">
+        Loading...
+      </div>
+    );
+  }
 
   return (
     <div
